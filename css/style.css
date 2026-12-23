@@ -576,3 +576,37 @@ section, .two-col > section { min-width: 0; max-width: 100%; }
 .two-col { align-items: start; }
 .two-col section h2 { margin-top: 0; }
 .compare-row { margin: 0 0 10px; }
+.judul-baris {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.judul-baris h2 { margin: 0; }
+.judul-baris .compare-row { margin: 0; }
+.legenda-suhu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 2px 0 12px;
+  font-size: 13px;
+  color: #33566e;
+}
+.legenda-suhu span { display: inline-flex; align-items: center; gap: 7px; }
+.legenda-suhu i { width: 16px; height: 12px; border-radius: 3px; display: inline-block; }
+.grup-judul {
+  font-size: clamp(22px, 2.4vw, 30px);
+  color: #0f3a5c;
+  margin: 34px 0 4px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid #facc15;
+}
+.grup-judul { border-bottom: none; padding-bottom: 0; }
+.grup-judul { border-bottom: 3px solid #facc15; padding-bottom: 8px; }
+.legenda-titik i { width: 13px; height: 13px; border-radius: 50%; }
+.legenda-titik i.lingkaran {
+  background: transparent;
+  border: 2.5px solid #0f3a5c;
+  width: 15px; height: 15px;
+}

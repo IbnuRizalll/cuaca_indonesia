@@ -303,8 +303,7 @@ function renderPeta() {
   });
   const hujan = titik.filter(t => t.slot.desc.includes("Hujan"));
   document.getElementById("map-caption").textContent =
-    "Warna titik: kuning cerah, abu berawan, biru hujan, ungu hujan petir. Saat ini " +
-    hujan.length + " dari " + titik.length + " kota utama sedang hujan" +
+    "Sedang hujan: " + hujan.length + " dari " + titik.length + " kota" +
     (hujan.length ? " (" + hujan.map(t => t.kota.nama).join(", ") + ")" : "") + ".";
 }
 
@@ -357,15 +356,14 @@ function renderDoughnut() {
     }
   });
   document.getElementById("doughnut-note").textContent =
-    "Dari " + state.kotaUtama.length + " kota utama, yang terbanyak saat ini " + labels[0].toLowerCase() +
-    " di " + hitung[labels[0]] + " kota.";
+    labels[0] + " di " + hitung[labels[0]] + " dari " + state.kotaUtama.length + " kota.";
 }
 
 function renderGarisPrakiraan() {
   const d = state.dataTerpilih;
   if (!d) return;
   document.getElementById("line-title").textContent = "Suhu dan kelembapan di " + state.terpilih.n;
-  document.getElementById("line-note").textContent = "Per 3 jam selama tiga hari ke depan, dari prakiraan BMKG.";
+  document.getElementById("line-note").textContent = "BMKG, per 3 jam.";
   buatChart("line-chart", {
     type: "line",
     data: {
@@ -408,7 +406,7 @@ function renderHujanPrakiraan() {
   document.getElementById("rain-title").textContent = "Curah hujan " + state.forecastDays + " hari ke depan di " + state.terpilih.n;
   const total = h.precipitation_sum.reduce((a, b) => a + (b || 0), 0);
   document.getElementById("rain-note").textContent =
-    "Total prakiraan hujan " + fmt(total, 1) + " mm selama " + state.forecastDays + " hari. Warna batang makin gelap berarti hujan makin lebat.";
+    "Total " + fmt(total, 1) + " mm / " + state.forecastDays + " hari (Open-Meteo).";
   buatChart("rain-chart", {
     type: "bar",
     data: {
@@ -490,8 +488,8 @@ function agregatRiwayat(daily) {
 function renderSuhuRiwayat(daily, agg) {
   document.getElementById("line-title").textContent = "Suhu riwayat di " + state.terpilih.n;
   document.getElementById("line-note").textContent = agg.perBulan
-    ? "Rata-rata suhu tertinggi dan terendah per bulan, dari reanalisis ERA5 Open-Meteo."
-    : "Suhu tertinggi dan terendah per hari, dari reanalisis ERA5 Open-Meteo.";
+    ? "Per bulan, reanalisis ERA5 Open-Meteo."
+    : "Per hari, reanalisis ERA5 Open-Meteo.";
   const suhuMin = agg.perBulan
     ? agg.suhuMin
     : daily.temperature_2m_min;
@@ -531,8 +529,7 @@ function renderRiwayat() {
   const total = daily.precipitation_sum.reduce((a, b) => a + (b || 0), 0);
   const hariHujan = daily.precipitation_sum.filter(v => v >= 1).length;
   document.getElementById("rain-note").textContent =
-    "Total hujan " + fmt(total, 1) + " mm dalam " + daily.time.length + " hari, dengan " + hariHujan +
-    " hari hujan (minimal 1 mm). " + (agg.perBulan ? "Rentang panjang ditampilkan per bulan." : "Ditampilkan per hari.");
+    "Total " + fmt(total, 1) + " mm / " + daily.time.length + " hari, " + hariHujan + " hari hujan.";
   buatChart("rain-chart", {
     type: "bar",
     data: {
@@ -556,7 +553,7 @@ function renderRiwayat() {
   const kering = daily.precipitation_sum.filter(v => (v || 0) < 1).length;
   const hujanHari = daily.time.length - kering;
   document.getElementById("hujan-kering-note").textContent =
-    hujanHari + " dari " + daily.time.length + " hari hujan minimal 1 mm, sisanya " + kering + " hari kering.";
+    hujanHari + " hari hujan, " + kering + " hari kering.";
   buatChart("hujan-kering-chart", {
     type: "doughnut",
     data: {
@@ -635,7 +632,8 @@ function aturTampilanMode() {
   document.getElementById("hero").hidden = state.mode === "riwayat";
   document.querySelector(".compare-row").hidden = state.mode === "riwayat";
   document.getElementById("section-riwayat-extra").hidden = state.mode !== "riwayat";
-  document.getElementById("section-line").closest(".two-col").classList.toggle("satu-kolom", state.mode === "riwayat");
+  document.getElementById("grup-kota").hidden = state.mode === "riwayat";
+  document.getElementById("grup-wilayah").textContent = state.terpilih.n;
   document.getElementById("strip-title").textContent =
     state.mode === "prakiraan" ? "Prakiraan per 3 jam, tiga hari ke depan" : "Prakiraan per 3 jam hari ini";
 }

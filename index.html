@@ -75,41 +75,23 @@
     </div>
   </section>
 
+  <h2 class="grup-judul" id="grup-wilayah">Wilayah yang dipilih</h2>
   <section id="section-strip">
     <h2 id="strip-title">Prakiraan per 3 jam</h2>
-    <p class="section-note">Geser ke samping buat lihat jam berikutnya. Yang ada tanda Sekarang itu periode yang sedang berjalan.</p>
     <div class="hour-strip" id="hour-strip"></div>
   </section>
 
-  <section id="section-map">
-    <h2>Cuaca kota-kota utama saat ini</h2>
-    <p class="section-note">Warna titiknya sesuai kondisi cuaca tiap kota. Klik titiknya kalau mau lihat kota itu. Lingkaran besar itu wilayah yang lagi dipilih.</p>
-    <div class="chart-box chart-box--map"><canvas id="map-chart" role="img" aria-label="Peta cuaca kota-kota utama"></canvas></div>
-    <p class="caption" id="map-caption"></p>
-  </section>
-
-  <section id="section-compare">
-    <h2 id="compare-title">Suhu kota-kota utama dibandingkan</h2>
-    <p class="section-note" id="compare-note">Warna batangnya sesuai suhu, biru itu sejuk, merah itu panas banget.</p>
-    <div class="chart-box"><canvas id="bar-chart" role="img" aria-label="Grafik batang perbandingan suhu kota"></canvas></div>
-  </section>
-
-  <div class="two-col">
-    <section id="section-line">
-      <h2 id="line-title">Suhu dan kelembapan tiga hari ke depan</h2>
-      <p class="section-note" id="line-note"></p>
+  <section id="section-line">
+      <div class="judul-baris">
+        <h2 id="line-title">Suhu dan kelembapan tiga hari ke depan</h2>
       <div class="compare-row">
         <label for="compare-select">Bandingkan dengan</label>
         <select id="compare-select"><option value="">Tidak dibandingkan</option></select>
       </div>
+      </div>
+      <p class="section-note" id="line-note"></p>
       <div class="chart-box"><canvas id="line-chart" role="img" aria-label="Grafik garis suhu dan kelembapan"></canvas></div>
     </section>
-    <section id="section-doughnut">
-      <h2 id="doughnut-title">Kondisi cuaca kota-kota utama</h2>
-      <p class="section-note" id="doughnut-note"></p>
-      <div class="chart-box"><canvas id="doughnut-chart" role="img" aria-label="Grafik doughnut kondisi cuaca"></canvas></div>
-    </section>
-  </div>
 
   <section id="section-rain">
     <h2 id="rain-title">Curah hujan harian</h2>
@@ -125,7 +107,6 @@
     </section>
     <section>
       <h2 id="tabel-riwayat-title">Rincian riwayat</h2>
-      <p class="section-note">Hujan, suhu tertinggi, dan suhu terendah tiap periode.</p>
       <div class="table-wrap">
         <table id="tabel-riwayat">
           <thead><tr><th>Periode</th><th class="num">Curah hujan</th><th class="num">Suhu tertinggi</th><th class="num">Suhu terendah</th></tr></thead>
@@ -143,6 +124,45 @@
       </table>
     </div>
   </section>
+
+  <div id="grup-kota">
+    <h2 class="grup-judul">Kota-kota utama</h2>
+  <section id="section-map">
+    <h2>Cuaca kota-kota utama saat ini</h2>
+    <div class="legenda-suhu legenda-titik" aria-label="Legenda warna kondisi cuaca">
+      <span><i style="background:#e8a33d"></i>Cerah</span>
+      <span><i style="background:#d9b45c"></i>Cerah Berawan</span>
+      <span><i style="background:#8a97a5"></i>Berawan</span>
+      <span><i style="background:#67778a"></i>Berawan Tebal</span>
+      <span><i style="background:#2e6da4"></i>Hujan Ringan</span>
+      <span><i style="background:#14508c"></i>Hujan Sedang</span>
+      <span><i style="background:#0b2f52"></i>Hujan Lebat</span>
+      <span><i style="background:#6b4fa1"></i>Hujan Petir</span>
+      <span><i class="lingkaran"></i>Wilayah dipilih</span>
+    </div>
+    <div class="chart-box chart-box--map"><canvas id="map-chart" role="img" aria-label="Peta cuaca kota-kota utama"></canvas></div>
+    <p class="caption" id="map-caption"></p>
+  </section>
+
+    <div class="two-col">
+      <section id="section-compare">
+    <h2 id="compare-title">Suhu kota-kota utama dibandingkan</h2>
+    <div class="legenda-suhu" aria-label="Legenda warna suhu">
+      <span><i style="background:#2e6da4"></i>di bawah 24°</span>
+      <span><i style="background:#4a90b8"></i>24–27°</span>
+      <span><i style="background:#e8a33d"></i>28–30°</span>
+      <span><i style="background:#e07b1f"></i>31–33°</span>
+      <span><i style="background:#c0271b"></i>di atas 33°</span>
+    </div>
+    <div class="chart-box"><canvas id="bar-chart" role="img" aria-label="Grafik batang perbandingan suhu kota"></canvas></div>
+  </section>
+    <section id="section-doughnut">
+      <h2 id="doughnut-title">Kondisi cuaca kota-kota utama</h2>
+      <p class="section-note" id="doughnut-note"></p>
+      <div class="chart-box"><canvas id="doughnut-chart" role="img" aria-label="Grafik doughnut kondisi cuaca"></canvas></div>
+    </section>
+    </div>
+  </div>
 
   <section id="section-notes">
     <h2>Catatan dari data</h2>
