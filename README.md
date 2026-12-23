@@ -1,7 +1,7 @@
 # Cuaca dan Curah Hujan Kota-Kota Indonesia
 > Dashboard cuaca realtime dan curah hujan untuk 514 kabupaten/kota di Indonesia, datanya dari BMKG dan Open-Meteo.
 
-Demo: menyusul setelah deploy Vercel
+Demo: https://cuacaindonesia.vercel.app
 
 ## Isi Dashboard
 - Peta kota-kota utama: titik berwarna mengikuti kondisi cuaca saat ini, klik titik untuk memilih kota

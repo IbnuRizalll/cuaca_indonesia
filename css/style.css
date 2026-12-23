@@ -512,3 +512,67 @@ section, .alert-box { animation: naikMasuk 0.55s ease both; }
 @media (prefers-reduced-motion: reduce) {
   .cloud-a, .cloud-b, .sun, .rain-lines, section, .alert-box { animation: none; }
 }
+
+.wrap { max-width: min(1680px, 94vw); padding: 0 clamp(14px, 2.5vw, 40px); }
+.lede { max-width: 78ch; }
+.chart-box { height: clamp(300px, 34vh, 420px); }
+.chart-box--map { height: clamp(340px, 52vh, 620px); }
+.hero-temp { font-size: clamp(56px, 6vw, 92px); }
+.masthead h1 { font-size: clamp(30px, 3.4vw, 52px); }
+@media (min-width: 1500px) {
+  body { font-size: 17px; }
+  .hour-strip { grid-auto-columns: minmax(150px, 1fr); }
+  .two-col { grid-template-columns: 1.6fr 1fr; }
+}
+@media (max-width: 1024px) {
+  .chart-box--map { height: clamp(320px, 46vh, 460px); }
+}
+@media (max-width: 640px) {
+  .wrap { max-width: 100%; padding: 0 14px; }
+  .chart-box { height: 290px; }
+  .chart-box--map { height: 310px; }
+  .controls { top: 6px; padding: 10px 12px; }
+}
+@media (max-width: 420px) {
+  .controls-row { flex-wrap: wrap; }
+  .search-box { flex: 1 1 100%; order: 3; }
+  .search-box input { width: 100%; }
+  .segmented button { padding: 6px 10px; font-size: 13px; }
+  .plain-btn { padding: 7px 12px; font-size: 13px; }
+}
+.hero-metrics { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.hour-strip { max-width: 100%; }
+@media (max-width: 420px) {
+  .hero-metrics { grid-template-columns: 1fr 1fr; }
+  .hero-metrics strong { font-size: 15px; }
+}
+section, .two-col > section { min-width: 0; max-width: 100%; }
+.hour-strip, .table-wrap { overflow-x: auto; }
+.segmented { background: #dbeafe; }
+.segmented button { color: #1e40af; font-weight: 600; }
+.segmented button.active {
+  background: #0284c7;
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(2,132,199,0.45);
+}
+.segmented button:hover:not(.active) { background: #bfdbfe; }
+.controls { background: #ffffff; }
+#section-riwayat-extra .table-wrap {
+  height: clamp(300px, 34vh, 420px);
+  overflow-y: auto;
+  padding: 0 14px;
+}
+#tabel-riwayat thead th {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 1;
+}
+@media (min-width: 900px) {
+  #section-riwayat-extra { grid-template-columns: 1fr 1.7fr; }
+}
+.two-col.satu-kolom { grid-template-columns: 1fr; }
+.two-col { align-items: start; }
+.two-col section h2 { margin-top: 0; }
+.compare-row { margin: 0 0 10px; }

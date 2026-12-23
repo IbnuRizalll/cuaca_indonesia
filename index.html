@@ -11,7 +11,7 @@
 <div class="wrap">
 <header class="masthead">
   <h1>Cuaca dan Curah Hujan Kota-Kota Indonesia</h1>
-  <p class="lede">Dashboard cuaca untuk 514 kabupaten dan kota di Indonesia. Ada cuaca hari ini, prakiraan beberapa hari ke depan, dan riwayat curah hujan. Datanya diambil langsung dari API saat halaman dibuka.</p>
+  <p class="lede">Dashboard cuaca untuk 514 kabupaten dan kota di Indonesia. Ada cuaca hari ini, prakiraan beberapa hari ke depan, dan riwayat curah hujan. Data bersumber dari BMKG dan Open-Meteo.</p>
   <div class="byline">
     <span id="anggota">Kelompok 3</span>
     <span>Sumber data: <a href="https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=31.71.01.1001" target="_blank" rel="noopener">BMKG</a> dan <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></span>
@@ -47,7 +47,7 @@
     <span>sampai</span>
     <input type="date" id="date-end" aria-label="Tanggal selesai">
     <div class="segmented segmented--small" role="group" aria-label="Rentang cepat" id="history-presets">
-      <button type="button" data-preset="30">30 hari</button>
+      <button type="button" data-preset="30" class="active">30 hari</button>
       <button type="button" data-preset="bulan">Bulan ini</button>
       <button type="button" data-preset="tahun">Tahun ini</button>
       <button type="button" data-preset="2025">2025</button>
@@ -96,12 +96,12 @@
 
   <div class="two-col">
     <section id="section-line">
+      <h2 id="line-title">Suhu dan kelembapan tiga hari ke depan</h2>
+      <p class="section-note" id="line-note"></p>
       <div class="compare-row">
         <label for="compare-select">Bandingkan dengan</label>
         <select id="compare-select"><option value="">Tidak dibandingkan</option></select>
       </div>
-      <h2 id="line-title">Suhu dan kelembapan tiga hari ke depan</h2>
-      <p class="section-note" id="line-note"></p>
       <div class="chart-box"><canvas id="line-chart" role="img" aria-label="Grafik garis suhu dan kelembapan"></canvas></div>
     </section>
     <section id="section-doughnut">
@@ -117,6 +117,23 @@
     <div class="chart-box"><canvas id="rain-chart" role="img" aria-label="Grafik curah hujan"></canvas></div>
   </section>
 
+  <div class="two-col" id="section-riwayat-extra" hidden>
+    <section>
+      <h2>Hari hujan dan hari kering</h2>
+      <p class="section-note" id="hujan-kering-note"></p>
+      <div class="chart-box"><canvas id="hujan-kering-chart" role="img" aria-label="Grafik hari hujan dan hari kering"></canvas></div>
+    </section>
+    <section>
+      <h2 id="tabel-riwayat-title">Rincian riwayat</h2>
+      <p class="section-note">Hujan, suhu tertinggi, dan suhu terendah tiap periode.</p>
+      <div class="table-wrap">
+        <table id="tabel-riwayat">
+          <thead><tr><th>Periode</th><th class="num">Curah hujan</th><th class="num">Suhu tertinggi</th><th class="num">Suhu terendah</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
   <section id="section-daily">
     <h2 id="daily-title">Ringkasan per hari</h2>
     <div class="table-wrap">
@@ -134,10 +151,9 @@
 
   <footer>
     <h2>Sumber dan metode</h2>
-    <p>Prakiraan cuacanya dari <a href="https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=31.71.01.1001" target="_blank" rel="noopener">API publik BMKG</a>. Di BMKG prakiraannya per desa/kelurahan, jadi tiap kabupaten/kota diwakili satu desa. Nama desanya ditampilkan di atas. Datanya diperbarui dua kali sehari, isinya prakiraan tiga hari ke depan per tiga jam.</p>
-    <p>Curah hujan (mm), prakiraan tujuh hari, dan riwayat cuaca dari <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>. Riwayatnya data reanalisis ERA5, bukan hasil ukur stasiun langsung, dan data paling barunya telat beberapa hari. Daftar 514 kabupaten/kotanya mengikuti kode wilayah Kemendagri.</p>
-    <p>Kalau API-nya lagi tidak bisa diakses, yang tampil data cadangan terakhir. Ada keterangannya di bagian atas halaman.</p>
-  </footer>
+    <p>Prakiraan cuaca: <a href="https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=31.71.01.1001" target="_blank" rel="noopener">API publik BMKG</a>. Satu kabupaten/kota diwakili satu desa/kelurahan, namanya ada di bagian atas. Update dua kali sehari, isinya tiga hari ke depan per tiga jam.</p>
+    <p>Curah hujan, prakiraan tujuh hari, riwayat: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>. Riwayatnya reanalisis ERA5, bukan pengukuran stasiun, data terbarunya telat beberapa hari. Kode 514 kabupaten/kota dari Kemendagri.</p>
+      </footer>
 </main>
 </div>
 

@@ -396,6 +396,7 @@ function renderGarisPrakiraan() {
 function renderHujanPrakiraan() {
   const h = state.hujanPrakiraan;
   const box = document.getElementById("section-rain");
+  document.getElementById("rain-title").textContent = "Curah hujan " + state.forecastDays + " hari ke depan di " + state.terpilih.n;
   if (!h) {
     document.querySelector("#section-rain .chart-box").hidden = true;
     document.getElementById("rain-note").textContent = "Data curah hujan Open-Meteo sedang tidak bisa diakses. Coba muat ulang beberapa saat lagi.";
@@ -470,9 +471,10 @@ function agregatRiwayat(daily) {
   const perBulan = {};
   daily.time.forEach((t, i) => {
     const k = t.slice(0, 7);
-    if (!perBulan[k]) perBulan[k] = { hujan: 0, suhu: [], hari: 0 };
+    if (!perBulan[k]) perBulan[k] = { hujan: 0, suhu: [], suhuMin: [], hari: 0 };
     perBulan[k].hujan += daily.precipitation_sum[i] || 0;
     if (daily.temperature_2m_max[i] != null) perBulan[k].suhu.push(daily.temperature_2m_max[i]);
+    if (daily.temperature_2m_min[i] != null) perBulan[k].suhuMin.push(daily.temperature_2m_min[i]);
     perBulan[k].hari++;
   });
   const kunci = Object.keys(perBulan).sort();
@@ -480,17 +482,51 @@ function agregatRiwayat(daily) {
     labels: kunci.map(k => BULAN[Number(k.slice(5, 7)) - 1] + " " + k.slice(0, 4)),
     hujan: kunci.map(k => Math.round(perBulan[k].hujan * 10) / 10),
     suhuMax: kunci.map(k => Math.round(perBulan[k].suhu.reduce((a, b) => a + b, 0) / perBulan[k].suhu.length * 10) / 10),
+    suhuMin: kunci.map(k => Math.round(perBulan[k].suhuMin.reduce((a, b) => a + b, 0) / perBulan[k].suhuMin.length * 10) / 10),
     perBulan: true
   };
+}
+
+function renderSuhuRiwayat(daily, agg) {
+  document.getElementById("line-title").textContent = "Suhu riwayat di " + state.terpilih.n;
+  document.getElementById("line-note").textContent = agg.perBulan
+    ? "Rata-rata suhu tertinggi dan terendah per bulan, dari reanalisis ERA5 Open-Meteo."
+    : "Suhu tertinggi dan terendah per hari, dari reanalisis ERA5 Open-Meteo.";
+  const suhuMin = agg.perBulan
+    ? agg.suhuMin
+    : daily.temperature_2m_min;
+  buatChart("line-chart", {
+    type: "line",
+    data: {
+      labels: agg.labels,
+      datasets: [
+        { label: "Suhu tertinggi (°C)", data: agg.suhuMax, borderColor: "#e07b1f", backgroundColor: "rgba(224,123,31,0.12)", fill: true, tension: 0.3, pointRadius: 2 },
+        { label: "Suhu terendah (°C)", data: suhuMin, borderColor: "#2e6da4", tension: 0.3, pointRadius: 2 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      scales: {
+        x: { ticks: { ...skalaDasar.ticks, maxTicksLimit: 12, maxRotation: 30 }, grid: { display: false } },
+        y: { title: { display: true, text: "Suhu (°C)" }, ticks: skalaDasar.ticks, grid: skalaDasar.grid }
+      },
+      plugins: { legend: { position: "bottom", labels: { font: { family: "'Open Sans', sans-serif", size: 12 } } } }
+    }
+  });
 }
 
 function renderRiwayat() {
   const daily = state.riwayat;
   if (!daily) {
+    document.getElementById("rain-title").textContent = "Curah hujan riwayat di " + state.terpilih.n;
+    document.getElementById("line-title").textContent = "Suhu riwayat di " + state.terpilih.n;
     document.getElementById("rain-note").textContent = "Data riwayat Open-Meteo sedang tidak bisa diakses. Coba lagi beberapa saat lagi.";
+    document.getElementById("notes-body").innerHTML = "<p>Data riwayat belum bisa diambil.</p>";
     return;
   }
   const agg = agregatRiwayat(daily);
+  renderSuhuRiwayat(daily, agg);
   document.getElementById("rain-title").textContent = "Curah hujan riwayat di " + state.terpilih.n;
   const total = daily.precipitation_sum.reduce((a, b) => a + (b || 0), 0);
   const hariHujan = daily.precipitation_sum.filter(v => v >= 1).length;
@@ -517,6 +553,27 @@ function renderRiwayat() {
       plugins: { legend: { position: "bottom", labels: { font: { family: "'Open Sans', sans-serif", size: 12 } } } }
     }
   });
+  const kering = daily.precipitation_sum.filter(v => (v || 0) < 1).length;
+  const hujanHari = daily.time.length - kering;
+  document.getElementById("hujan-kering-note").textContent =
+    hujanHari + " dari " + daily.time.length + " hari hujan minimal 1 mm, sisanya " + kering + " hari kering.";
+  buatChart("hujan-kering-chart", {
+    type: "doughnut",
+    data: {
+      labels: ["Hari hujan", "Hari kering"],
+      datasets: [{ data: [hujanHari, kering], backgroundColor: ["#14508c", "#facc15"], borderColor: "#fff", borderWidth: 2 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom", labels: { font: { family: "'Open Sans', sans-serif", size: 12 } } } }
+    }
+  });
+  document.querySelector("#tabel-riwayat tbody").innerHTML = agg.labels.map((label, i) =>
+    "<tr><td>" + label + "</td>" +
+    '<td class="num">' + fmt(agg.hujan[i], 1) + " mm</td>" +
+    '<td class="num">' + fmt(agg.suhuMax[i], 1) + "°C</td>" +
+    '<td class="num">' + fmt(agg.perBulan ? agg.suhuMin[i] : daily.temperature_2m_min[i], 1) + "°C</td></tr>"
+  ).join("");
   const maks = Math.max(...daily.precipitation_sum.map(v => v || 0));
   const iMaks = daily.precipitation_sum.indexOf(maks);
   document.getElementById("notes-body").innerHTML =
@@ -559,22 +616,26 @@ function renderCatatan() {
   const lembap = sekarang.reduce((a, b) => b.slot.hu > a.slot.hu ? b : a);
   const hujan = sekarang.filter(k => k.slot.desc.includes("Hujan"));
   document.getElementById("notes-body").innerHTML =
-    "<p>Waktu halaman ini dibuka, kota utama paling panas itu " + terpanas.nama + ", " + terpanas.slot.t +
-    "°C. Kelembapan paling tinggi di " + lembap.nama + ", " + lembap.slot.hu + "%. " +
+    "<p>Paling panas sekarang " + terpanas.nama + ", " + terpanas.slot.t +
+    "°C. Paling lembap " + lembap.nama + ", " + lembap.slot.hu + "%. " +
     (hujan.length
-      ? "Hujan sedang turun di " + hujan.map(k => k.nama + " (" + k.slot.desc.toLowerCase() + ")").join(", ") + "."
-      : "Tidak ada kota utama yang sedang hujan.") +
-    " Angkanya dari prakiraan BMKG periode tiga jam yang lagi berjalan, jadi bisa berubah di pembaruan berikutnya.</p>";
+      ? "Lagi hujan di " + hujan.map(k => k.nama + " (" + k.slot.desc.toLowerCase() + ")").join(", ") + "."
+      : "Tidak ada yang lagi hujan.") +
+    "</p>";
 }
 
 function aturTampilanMode() {
   document.getElementById("forecast-controls").hidden = state.mode !== "prakiraan";
   document.getElementById("history-controls").hidden = state.mode !== "riwayat";
   document.getElementById("section-map").hidden = state.mode === "riwayat";
-  document.getElementById("section-compare").hidden = state.mode !== "hari-ini";
-  document.getElementById("section-doughnut").hidden = state.mode !== "hari-ini";
+  document.getElementById("section-compare").hidden = state.mode === "riwayat";
+  document.getElementById("section-doughnut").hidden = state.mode === "riwayat";
   document.getElementById("section-strip").hidden = state.mode === "riwayat";
   document.getElementById("section-daily").hidden = state.mode === "riwayat";
+  document.getElementById("hero").hidden = state.mode === "riwayat";
+  document.querySelector(".compare-row").hidden = state.mode === "riwayat";
+  document.getElementById("section-riwayat-extra").hidden = state.mode !== "riwayat";
+  document.getElementById("section-line").closest(".two-col").classList.toggle("satu-kolom", state.mode === "riwayat");
   document.getElementById("strip-title").textContent =
     state.mode === "prakiraan" ? "Prakiraan per 3 jam, tiga hari ke depan" : "Prakiraan per 3 jam hari ini";
 }
@@ -605,7 +666,7 @@ async function renderSemua() {
     renderHujanPrakiraan();
     renderTabelHarian();
   }
-  if (state.mode === "hari-ini") {
+  if (state.mode !== "riwayat") {
     renderBatang();
     renderDoughnut();
   }
@@ -765,6 +826,7 @@ function pasangKontrol() {
   });
   document.querySelectorAll("#history-presets button").forEach(btn => {
     btn.addEventListener("click", async () => {
+      document.querySelectorAll("#history-presets button").forEach(b => b.classList.toggle("active", b === btn));
       const kini = new Date();
       kini.setDate(kini.getDate() - 5);
       let mulai, selesai = tanggalISO(kini);
