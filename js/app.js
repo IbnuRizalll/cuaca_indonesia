@@ -238,69 +238,38 @@ const pluginPantai = {
   }
 };
 
+let petaLeaflet = null, lapisanPeta = null;
 function renderPeta() {
-  const titik = state.kotaUtama.map(k => {
-    const s = slotSekarang(k.slots);
-    return { x: k.lon, y: k.lat, r: 7, kota: k, slot: s };
+  const titik = state.kotaUtama.map(k => ({ kota: k, slot: slotSekarang(k.slots) }));
+  if (!petaLeaflet) {
+    petaLeaflet = L.map("map-leaflet", { scrollWheelZoom: true }).setView([-2.5, 118], 5);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18,
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(petaLeaflet);
+    lapisanPeta = L.layerGroup().addTo(petaLeaflet);
+  }
+  lapisanPeta.clearLayers();
+  if (state.dataTerpilih) {
+    L.circleMarker([state.dataTerpilih.lat, state.dataTerpilih.lon], {
+      radius: 16, color: "#14508c", weight: 2.5, fillColor: "#14508c", fillOpacity: 0.12
+    }).bindTooltip(state.terpilih.n).addTo(lapisanPeta);
+  }
+  titik.forEach(t => {
+    const penanda = L.circleMarker([t.kota.lat, t.kota.lon], {
+      radius: 9, color: "#ffffff", weight: 1.5,
+      fillColor: warnaKondisi(t.slot.desc), fillOpacity: 0.95
+    }).bindTooltip(t.kota.nama + ": " + t.slot.t + "°C, " + t.slot.desc + ", kelembapan " + t.slot.hu + "%");
+    penanda.bindTooltip(t.kota.nama, { permanent: true, direction: "right", offset: [10, 0], className: "label-kota" });
+    penanda.on("click", () => {
+      const k = t.kota;
+      const w = state.wilayah.find(x => x.a === k.adm4) ||
+        { n: k.kotkab, p: k.provinsi, a: k.adm4, d: k.desa, k: k.kecamatan };
+      pilihWilayah(w);
+    });
+    penanda.addTo(lapisanPeta);
   });
-  const terpilihTitik = state.dataTerpilih
-    ? [{ x: state.dataTerpilih.lon, y: state.dataTerpilih.lat, r: 13 }]
-    : [];
-  buatChart("map-chart", {
-    type: "bubble",
-    data: {
-      datasets: [
-        { label: "Wilayah terpilih", data: terpilihTitik, backgroundColor: "rgba(20,80,140,0.12)", borderColor: "#14508c", borderWidth: 2 },
-        {
-          label: "Kota utama", data: titik,
-          backgroundColor: titik.map(t => warnaKondisi(t.slot.desc)),
-          borderColor: "#ffffff", borderWidth: 1.2
-        }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      onClick(evt, els) {
-        const el = els.find(e => e.datasetIndex === 1);
-        if (!el) return;
-        const k = titik[el.index].kota;
-        const w = state.wilayah.find(x => x.a === k.adm4) ||
-          { n: k.kotkab, p: k.provinsi, a: k.adm4, d: k.desa, k: k.kecamatan };
-        pilihWilayah(w);
-      },
-      scales: {
-        x: { min: 94, max: 142, title: { display: true, text: "Bujur timur" }, ticks: { ...skalaDasar.ticks, callback: v => v + "° BT" }, grid: skalaDasar.grid },
-        y: { min: -12, max: 7, title: { display: true, text: "Lintang" }, ticks: { ...skalaDasar.ticks, callback: v => v === 0 ? "0°" : Math.abs(v) + "° " + (v > 0 ? "LU" : "LS") }, grid: skalaDasar.grid }
-      },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: {
-            label(ctx) {
-              if (ctx.datasetIndex === 0) return state.terpilih.n;
-              const t = titik[ctx.dataIndex];
-              return t.kota.nama + ": " + t.slot.t + "°C, " + t.slot.desc + ", kelembapan " + t.slot.hu + "%";
-            }
-          }
-        }
-      }
-    },
-    plugins: [pluginPantai, {
-      id: "labelKota",
-      afterDatasetsDraw(chart) {
-        const { ctx, scales } = chart;
-        ctx.save();
-        ctx.font = "600 11px 'Open Sans', sans-serif";
-        ctx.fillStyle = "#16283c";
-        titik.forEach(t => {
-          const x = scales.x.getPixelForValue(t.x);
-          const y = scales.y.getPixelForValue(t.y);
-          ctx.fillText(t.kota.nama, x + 9, y + 4);
-        });
-        ctx.restore();
-      }
-    }]
-  });
+  setTimeout(() => petaLeaflet.invalidateSize(), 60);
   const hujan = titik.filter(t => t.slot.desc.includes("Hujan"));
   document.getElementById("map-caption").textContent =
     "Sedang hujan: " + hujan.length + " dari " + titik.length + " kota" +
@@ -917,6 +886,13 @@ document.getElementById("hero").addEventListener("pointermove", e => {
 document.getElementById("hero").addEventListener("pointerleave", e => {
   e.currentTarget.style.setProperty("--geser-x", "0px");
   e.currentTarget.style.setProperty("--geser-y", "0px");
+});
+
+document.querySelectorAll(".chart-box canvas").forEach(c => {
+  const bungkus = document.createElement("div");
+  bungkus.className = "chart-scroll";
+  c.parentNode.insertBefore(bungkus, c);
+  bungkus.appendChild(c);
 });
 
 mulai();

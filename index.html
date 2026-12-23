@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cuaca dan Curah Hujan Kota-Kota Indonesia</title>
 <meta name="description" content="Dashboard cuaca realtime BMKG dan curah hujan Open-Meteo untuk 514 kabupaten/kota di Indonesia: hari ini, prakiraan, dan riwayat.">
+<link rel="stylesheet" href="js/leaflet/leaflet.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div class="wrap">
 <header class="masthead">
   <h1>Cuaca dan Curah Hujan Kota-Kota Indonesia</h1>
-  <p class="lede">Dashboard cuaca untuk 514 kabupaten dan kota di Indonesia. Ada cuaca hari ini, prakiraan beberapa hari ke depan, dan riwayat curah hujan. Data bersumber dari BMKG dan Open-Meteo.</p>
+  <p class="lede">514 kabupaten dan kota. Cuaca hari ini, prakiraan, dan riwayat curah hujan.</p>
   <div class="byline">
     <span id="anggota">Kelompok 3</span>
     <span>Sumber data: <a href="https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=31.71.01.1001" target="_blank" rel="noopener">BMKG</a> dan <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></span>
@@ -42,10 +43,8 @@
     <span class="control-note">Suhu dan kelembapan per 3 jam dari BMKG, curah hujan harian dari Open-Meteo.</span>
   </div>
   <div class="controls-row sub" id="history-controls" hidden>
-    <span class="control-label">Rentang</span>
-    <input type="date" id="date-start" aria-label="Tanggal mulai">
-    <span>sampai</span>
-    <input type="date" id="date-end" aria-label="Tanggal selesai">
+    <label class="tanggal-label">Dari <input type="date" id="date-start"></label>
+    <label class="tanggal-label">Sampai <input type="date" id="date-end"></label>
     <div class="segmented segmented--small" role="group" aria-label="Rentang cepat" id="history-presets">
       <button type="button" data-preset="30" class="active">30 hari</button>
       <button type="button" data-preset="bulan">Bulan ini</button>
@@ -140,7 +139,7 @@
       <span><i style="background:#6b4fa1"></i>Hujan Petir</span>
       <span><i class="lingkaran"></i>Wilayah dipilih</span>
     </div>
-    <div class="chart-box chart-box--map"><canvas id="map-chart" role="img" aria-label="Peta cuaca kota-kota utama"></canvas></div>
+    <div id="map-leaflet" role="img" aria-label="Peta cuaca kota-kota utama"></div>
     <p class="caption" id="map-caption"></p>
   </section>
 
@@ -178,6 +177,7 @@
 </div>
 
 <script src="js/chart.umd.min.js"></script>
+<script src="js/leaflet/leaflet.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
