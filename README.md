@@ -29,4 +29,4 @@ lalu buka http://localhost:8000
 - Vercel (deployment)
 
 ## Anggota
-- Ibnu Rizal Mutaqim (2311102067)
+- Kelompok 3 (nama dan NIM anggota menyusul)

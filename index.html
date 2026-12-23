@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuaca dan Curah Hujan Kota-Kota Indonesia</title>
+<meta name="description" content="Dashboard cuaca realtime BMKG dan curah hujan Open-Meteo untuk 514 kabupaten/kota di Indonesia: hari ini, prakiraan, dan riwayat.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="masthead">
+  <h1>Cuaca dan Curah Hujan Kota-Kota Indonesia</h1>
+  <p class="lede">Cuaca hari ini, prakiraan beberapa hari ke depan, dan riwayat curah hujan untuk seluruh kabupaten dan kota di Indonesia. Datanya diambil langsung saat halaman ini dibuka, jadi angkanya mengikuti pembaruan terakhir dari sumbernya.</p>
+  <div class="byline">
+    <span id="anggota">Kelompok 3</span>
+    <span>Sumber data: <a href="https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=31.71.01.1001" target="_blank" rel="noopener">BMKG</a> dan <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></span>
+    <span id="data-time">Mengambil data…</span>
+  </div>
+</header>
+
+<div class="controls" id="controls">
+  <div class="controls-row">
+    <div class="segmented" role="group" aria-label="Mode waktu" id="mode-buttons">
+      <button type="button" data-mode="hari-ini" class="active">Hari ini</button>
+      <button type="button" data-mode="prakiraan">Prakiraan</button>
+      <button type="button" data-mode="riwayat">Riwayat</button>
+    </div>
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="Cari kabupaten/kota, misalnya Banyumas" autocomplete="off" aria-label="Cari kabupaten atau kota">
+      <ul class="search-results" id="search-results" hidden></ul>
+    </div>
+    <button type="button" id="search-btn" class="plain-btn">Cari</button>
+    <button type="button" id="locate-btn" class="plain-btn">Lokasi saya</button>
+  </div>
+  <div class="controls-row sub" id="forecast-controls" hidden>
+    <span class="control-label">Prakiraan</span>
+    <div class="segmented segmented--small" role="group" aria-label="Lama prakiraan" id="forecast-days">
+      <button type="button" data-days="3" class="active">3 hari</button>
+      <button type="button" data-days="7">7 hari</button>
+    </div>
+    <span class="control-note">Suhu dan kelembapan per 3 jam dari BMKG, curah hujan harian dari Open-Meteo.</span>
+  </div>
+  <div class="controls-row sub" id="history-controls" hidden>
+    <span class="control-label">Rentang</span>
+    <input type="date" id="date-start" aria-label="Tanggal mulai">
+    <span>sampai</span>
+    <input type="date" id="date-end" aria-label="Tanggal selesai">
+    <div class="segmented segmented--small" role="group" aria-label="Rentang cepat" id="history-presets">
+      <button type="button" data-preset="30">30 hari</button>
+      <button type="button" data-preset="bulan">Bulan ini</button>
+      <button type="button" data-preset="tahun">Tahun ini</button>
+      <button type="button" data-preset="2025">2025</button>
+      <button type="button" data-preset="2024">2024</button>
+    </div>
+  </div>
+  <div class="summary-strip" id="summary-strip"></div>
+</div>
+
+<main>
+  <div class="alert-box" id="alert-box" hidden></div>
+  <section class="hero" id="hero">
+    <div class="hero-main">
+      <p class="hero-place" id="hero-place">Kabupaten Banyumas</p>
+      <p class="hero-sub" id="hero-sub">Jawa Tengah · perwakilan Purwokerto Wetan, Purwokerto Timur</p>
+      <div class="hero-temp"><span id="hero-temp">–</span><span class="hero-unit">°C</span></div>
+      <p class="hero-cond" id="hero-cond">Mengambil data BMKG…</p>
+    </div>
+    <div class="hero-metrics">
+      <div><span class="metric-label">Kelembapan</span><strong id="hero-hu">–</strong></div>
+      <div><span class="metric-label">Angin</span><strong id="hero-wind">–</strong></div>
+      <div><span class="metric-label" id="hero-min-label">Terendah hari ini</span><strong id="hero-min">–</strong></div>
+      <div><span class="metric-label" id="hero-max-label">Tertinggi hari ini</span><strong id="hero-max">–</strong></div>
+    </div>
+  </section>
+
+  <section id="section-strip">
+    <h2 id="strip-title">Prakiraan per 3 jam</h2>
+    <p class="section-note">Geser menyamping untuk melihat jam berikutnya. Periode yang sedang berjalan ditandai Sekarang.</p>
+    <div class="hour-strip" id="hour-strip"></div>
+  </section>
+
+  <section id="section-map">
+    <h2>Cuaca kota-kota utama saat ini</h2>
+    <p class="section-note">Titik berwarna mengikuti kondisi cuaca tiap kota. Klik titik untuk melihat kota itu lebih dekat. Wilayah yang sedang dipilih ditandai lingkaran besar.</p>
+    <div class="chart-box chart-box--map"><canvas id="map-chart" role="img" aria-label="Peta cuaca kota-kota utama"></canvas></div>
+    <p class="caption" id="map-caption"></p>
+  </section>
+
+  <section id="section-compare">
+    <h2 id="compare-title">Suhu kota-kota utama dibandingkan</h2>
+    <p class="section-note" id="compare-note">Warna batang mengikuti skala suhu, dari biru sejuk sampai merah sangat panas.</p>
+    <div class="chart-box"><canvas id="bar-chart" role="img" aria-label="Grafik batang perbandingan suhu kota"></canvas></div>
+  </section>
+
+  <div class="two-col">
+    <section id="section-line">
+      <div class="compare-row">
+        <label for="compare-select">Bandingkan dengan</label>
+        <select id="compare-select"><option value="">Tidak dibandingkan</option></select>
+      </div>
+      <h2 id="line-title">Suhu dan kelembapan tiga hari ke depan</h2>
+      <p class="section-note" id="line-note"></p>
+      <div class="chart-box"><canvas id="line-chart" role="img" aria-label="Grafik garis suhu dan kelembapan"></canvas></div>
+    </section>
+    <section id="section-doughnut">
+      <h2 id="doughnut-title">Kondisi cuaca kota-kota utama</h2>
+      <p class="section-note" id="doughnut-note"></p>
+      <div class="chart-box"><canvas id="doughnut-chart" role="img" aria-label="Grafik doughnut kondisi cuaca"></canvas></div>
+    </section>
+  </div>
+
+  <section id="section-rain">
+    <h2 id="rain-title">Curah hujan harian</h2>
+    <p class="section-note" id="rain-note"></p>
+    <div class="chart-box"><canvas id="rain-chart" role="img" aria-label="Grafik curah hujan"></canvas></div>
+  </section>
+
+  <section id="section-daily">
+    <h2 id="daily-title">Ringkasan per hari</h2>
+    <div class="table-wrap">
+      <table id="daily-table">
+        <thead><tr><th>Hari</th><th>Kondisi terbanyak</th><th>Suhu terendah</th><th>Suhu tertinggi</th><th>Kelembapan rata-rata</th><th>Curah hujan</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="section-notes">
+    <h2>Catatan dari data</h2>
+    <div id="notes-body"></div>
+  </section>
+
+  <footer>
+    <h2>Sumber dan metode</h2>
+    <p>Prakiraan cuaca berasal dari <a href="https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=31.71.01.1001" target="_blank" rel="noopener">API publik BMKG</a>. BMKG menyediakan prakiraan per desa atau kelurahan, jadi tiap kabupaten/kota diwakili satu desa dan namanya ditampilkan di halaman ini. Prakiraan BMKG diperbarui dua kali sehari untuk tiga hari ke depan dengan interval tiga jam.</p>
+    <p>Curah hujan dalam milimeter, prakiraan tujuh hari, dan riwayat cuaca berasal dari <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>. Riwayatnya adalah data reanalisis ERA5, bukan pengukuran stasiun langsung, dan data terbarunya terlambat beberapa hari. Daftar 514 kabupaten/kota mengikuti kode wilayah Kemendagri.</p>
+    <p>Kalau API tidak bisa diakses, dashboard menampilkan data cadangan terakhir yang tersimpan dan memberi keterangan di bagian atas halaman.</p>
+  </footer>
+</main>
+</div>
+
+<script src="js/chart.umd.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
