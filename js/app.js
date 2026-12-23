@@ -154,6 +154,16 @@ async function muatPeringatan() {
   }
 }
 
+const IKON = {
+  "Cerah": "☀️", "Cerah Berawan": "🌤️", "Berawan": "☁️", "Berawan Tebal": "☁️",
+  "Hujan Ringan": "🌦️", "Hujan Sedang": "🌧️", "Hujan Lebat": "🌧️",
+  "Hujan Petir": "⛈️", "Kabut": "🌫️"
+};
+function ikonCuaca(desc, jam) {
+  if ((desc === "Cerah" || desc === "Cerah Berawan") && (jam >= 18 || jam < 5)) return "🌙";
+  return IKON[desc] || "☁️";
+}
+
 function renderHero() {
   const d = state.dataTerpilih;
   if (!d) return;
@@ -164,8 +174,15 @@ function renderHero() {
     state.terpilih.p + " · perwakilan " + d.desa + ", " + d.kecamatan + " · " + labelHari(now.w) + " " + labelJam(now.w) + " waktu setempat";
   countUp(document.getElementById("hero-temp"), now.t);
   const cond = document.getElementById("hero-cond");
-  cond.textContent = now.desc;
-  cond.style.color = warnaKondisi(now.desc);
+  const jamSekarang = parseWaktu(now.w).getHours();
+  cond.textContent = ikonCuaca(now.desc, jamSekarang) + " " + now.desc;
+  cond.style.color = "";
+  document.getElementById("hero").className = "hero " + (
+    now.desc.includes("Petir") || now.desc.includes("Lebat") ? "sky-storm" :
+    now.desc.includes("Hujan") ? "sky-rain" :
+    now.desc.includes("Berawan Tebal") || now.desc === "Kabut" ? "sky-grey" :
+    jamSekarang >= 18 || jamSekarang < 5 ? "sky-night" :
+    now.desc === "Cerah" ? "sky-clear" : "sky-cloudy");
   document.getElementById("hero-hu").textContent = now.hu + "%";
   document.getElementById("hero-wind").textContent = now.ws + " km/jam dari " + now.wd;
   const sisa = hariIni.filter(s => parseWaktu(s.w) >= parseWaktu(now.w));
@@ -185,8 +202,9 @@ function renderStrip() {
   const batas = state.mode === "prakiraan" ? d.slots.length : 8;
   box.innerHTML = d.slots.slice(0, batas).map(s => {
     const aktif = s === now;
-    return '<div class="hour-card' + (aktif ? " now" : "") + '" style="border-top-color:' + warnaKondisi(s.desc) + '">' +
+    return '<div class="hour-card' + (aktif ? " now" : "") + '">' +
       '<div class="hour">' + (aktif ? "Sekarang" : labelHari(s.w).split(",")[0] + " " + labelJam(s.w)) + "</div>" +
+      '<div class="hour-icon">' + ikonCuaca(s.desc, parseWaktu(s.w).getHours()) + "</div>" +
       '<div class="hour-temp">' + s.t + "°</div>" +
       '<div class="hour-cond">' + s.desc + "</div>" +
       '<div class="hour-hu">Kelembapan ' + s.hu + "%</div></div>";
@@ -541,12 +559,12 @@ function renderCatatan() {
   const lembap = sekarang.reduce((a, b) => b.slot.hu > a.slot.hu ? b : a);
   const hujan = sekarang.filter(k => k.slot.desc.includes("Hujan"));
   document.getElementById("notes-body").innerHTML =
-    "<p>Saat halaman ini dibuka, kota utama terpanas adalah " + terpanas.nama + " dengan " + terpanas.slot.t +
-    "°C, sedangkan kelembapan tertinggi ada di " + lembap.nama + " sebesar " + lembap.slot.hu + "%. " +
+    "<p>Waktu halaman ini dibuka, kota utama paling panas itu " + terpanas.nama + ", " + terpanas.slot.t +
+    "°C. Kelembapan paling tinggi di " + lembap.nama + ", " + lembap.slot.hu + "%. " +
     (hujan.length
       ? "Hujan sedang turun di " + hujan.map(k => k.nama + " (" + k.slot.desc.toLowerCase() + ")").join(", ") + "."
       : "Tidak ada kota utama yang sedang hujan.") +
-    " Angka ini mengikuti prakiraan BMKG untuk periode tiga jam yang sedang berjalan, jadi bisa berubah pada pembaruan berikutnya.</p>";
+    " Angkanya dari prakiraan BMKG periode tiga jam yang lagi berjalan, jadi bisa berubah di pembaruan berikutnya.</p>";
 }
 
 function aturTampilanMode() {
@@ -828,5 +846,17 @@ async function mulai() {
   renderSemua();
   muatPeringatan();
 }
+
+document.getElementById("hero").addEventListener("pointermove", e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5;
+  const y = (e.clientY - r.top) / r.height - 0.5;
+  e.currentTarget.style.setProperty("--geser-x", (x * 26) + "px");
+  e.currentTarget.style.setProperty("--geser-y", (y * 12) + "px");
+});
+document.getElementById("hero").addEventListener("pointerleave", e => {
+  e.currentTarget.style.setProperty("--geser-x", "0px");
+  e.currentTarget.style.setProperty("--geser-y", "0px");
+});
 
 mulai();

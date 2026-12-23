@@ -11,7 +11,7 @@
 <div class="wrap">
 <header class="masthead">
   <h1>Cuaca dan Curah Hujan Kota-Kota Indonesia</h1>
-  <p class="lede">Cuaca hari ini, prakiraan beberapa hari ke depan, dan riwayat curah hujan untuk seluruh kabupaten dan kota di Indonesia. Datanya diambil langsung saat halaman ini dibuka, jadi angkanya mengikuti pembaruan terakhir dari sumbernya.</p>
+  <p class="lede">Dashboard cuaca untuk 514 kabupaten dan kota di Indonesia. Ada cuaca hari ini, prakiraan beberapa hari ke depan, dan riwayat curah hujan. Datanya diambil langsung dari API saat halaman dibuka.</p>
   <div class="byline">
     <span id="anggota">Kelompok 3</span>
     <span>Sumber data: <a href="https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=31.71.01.1001" target="_blank" rel="noopener">BMKG</a> dan <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></span>
@@ -60,6 +60,7 @@
 <main>
   <div class="alert-box" id="alert-box" hidden></div>
   <section class="hero" id="hero">
+    <div class="sky" aria-hidden="true"><div class="sun"></div><div class="moon"></div><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div><div class="rain-lines"></div></div>
     <div class="hero-main">
       <p class="hero-place" id="hero-place">Kabupaten Banyumas</p>
       <p class="hero-sub" id="hero-sub">Jawa Tengah · perwakilan Purwokerto Wetan, Purwokerto Timur</p>
@@ -76,20 +77,20 @@
 
   <section id="section-strip">
     <h2 id="strip-title">Prakiraan per 3 jam</h2>
-    <p class="section-note">Geser menyamping untuk melihat jam berikutnya. Periode yang sedang berjalan ditandai Sekarang.</p>
+    <p class="section-note">Geser ke samping buat lihat jam berikutnya. Yang ada tanda Sekarang itu periode yang sedang berjalan.</p>
     <div class="hour-strip" id="hour-strip"></div>
   </section>
 
   <section id="section-map">
     <h2>Cuaca kota-kota utama saat ini</h2>
-    <p class="section-note">Titik berwarna mengikuti kondisi cuaca tiap kota. Klik titik untuk melihat kota itu lebih dekat. Wilayah yang sedang dipilih ditandai lingkaran besar.</p>
+    <p class="section-note">Warna titiknya sesuai kondisi cuaca tiap kota. Klik titiknya kalau mau lihat kota itu. Lingkaran besar itu wilayah yang lagi dipilih.</p>
     <div class="chart-box chart-box--map"><canvas id="map-chart" role="img" aria-label="Peta cuaca kota-kota utama"></canvas></div>
     <p class="caption" id="map-caption"></p>
   </section>
 
   <section id="section-compare">
     <h2 id="compare-title">Suhu kota-kota utama dibandingkan</h2>
-    <p class="section-note" id="compare-note">Warna batang mengikuti skala suhu, dari biru sejuk sampai merah sangat panas.</p>
+    <p class="section-note" id="compare-note">Warna batangnya sesuai suhu, biru itu sejuk, merah itu panas banget.</p>
     <div class="chart-box"><canvas id="bar-chart" role="img" aria-label="Grafik batang perbandingan suhu kota"></canvas></div>
   </section>
 
@@ -133,9 +134,9 @@
 
   <footer>
     <h2>Sumber dan metode</h2>
-    <p>Prakiraan cuaca berasal dari <a href="https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=31.71.01.1001" target="_blank" rel="noopener">API publik BMKG</a>. BMKG menyediakan prakiraan per desa atau kelurahan, jadi tiap kabupaten/kota diwakili satu desa dan namanya ditampilkan di halaman ini. Prakiraan BMKG diperbarui dua kali sehari untuk tiga hari ke depan dengan interval tiga jam.</p>
-    <p>Curah hujan dalam milimeter, prakiraan tujuh hari, dan riwayat cuaca berasal dari <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>. Riwayatnya adalah data reanalisis ERA5, bukan pengukuran stasiun langsung, dan data terbarunya terlambat beberapa hari. Daftar 514 kabupaten/kota mengikuti kode wilayah Kemendagri.</p>
-    <p>Kalau API tidak bisa diakses, dashboard menampilkan data cadangan terakhir yang tersimpan dan memberi keterangan di bagian atas halaman.</p>
+    <p>Prakiraan cuacanya dari <a href="https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=31.71.01.1001" target="_blank" rel="noopener">API publik BMKG</a>. Di BMKG prakiraannya per desa/kelurahan, jadi tiap kabupaten/kota diwakili satu desa. Nama desanya ditampilkan di atas. Datanya diperbarui dua kali sehari, isinya prakiraan tiga hari ke depan per tiga jam.</p>
+    <p>Curah hujan (mm), prakiraan tujuh hari, dan riwayat cuaca dari <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>. Riwayatnya data reanalisis ERA5, bukan hasil ukur stasiun langsung, dan data paling barunya telat beberapa hari. Daftar 514 kabupaten/kotanya mengikuti kode wilayah Kemendagri.</p>
+    <p>Kalau API-nya lagi tidak bisa diakses, yang tampil data cadangan terakhir. Ada keterangannya di bagian atas halaman.</p>
   </footer>
 </main>
 </div>
