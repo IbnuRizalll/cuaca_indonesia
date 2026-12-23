@@ -760,3 +760,19 @@ section, .two-col > section { min-width: 0; max-width: 100%; }
   padding: 0;
 }
 .label-kota:before { display: none; }
+#section-compare .chart-box { overflow-x: auto; overflow-y: hidden; }
+#section-compare .chart-scroll { min-width: 1100px; }
+#history-presets { scrollbar-width: none; }
+#history-presets::-webkit-scrollbar { display: none; }
+@media (max-width: 640px) {
+  #history-presets button { padding-left: 10px; padding-right: 10px; }
+}
+@media (min-width: 900px) {
+  #baris-garis-pie { grid-template-columns: 1.65fr 1fr; align-items: stretch; }
+  #baris-garis-pie .chart-box { height: clamp(300px, 38vh, 420px); }
+}
+#section-pie-wilayah .chart-box { overflow: hidden; }
+#section-pie-wilayah .chart-scroll { min-width: 0; }
+.status-line { margin: 6px 2px 0; color: #b45309; font-size: 13.5px; }
+.status-line:empty { display: none; }
+#locate-btn:disabled { opacity: .65; }

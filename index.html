@@ -54,6 +54,7 @@
     </div>
   </div>
   <div class="summary-strip" id="summary-strip"></div>
+  <p class="status-line" id="status-line" aria-live="polite"></p>
 </div>
 
 <main>
@@ -80,6 +81,7 @@
     <div class="hour-strip" id="hour-strip"></div>
   </section>
 
+  <div class="two-col" id="baris-garis-pie">
   <section id="section-line">
       <div class="judul-baris">
         <h2 id="line-title">Suhu dan kelembapan tiga hari ke depan</h2>
@@ -91,6 +93,12 @@
       <p class="section-note" id="line-note"></p>
       <div class="chart-box"><canvas id="line-chart" role="img" aria-label="Grafik garis suhu dan kelembapan"></canvas></div>
     </section>
+    <section id="section-pie-wilayah">
+      <h2 id="pie-wilayah-title">Kondisi cuaca tiga hari ke depan</h2>
+      <p class="section-note" id="pie-wilayah-note"></p>
+      <div class="chart-box"><canvas id="pie-wilayah-chart" role="img" aria-label="Grafik doughnut kondisi cuaca wilayah terpilih"></canvas></div>
+    </section>
+  </div>
 
   <section id="section-rain">
     <h2 id="rain-title">Curah hujan harian</h2>
@@ -125,9 +133,9 @@
   </section>
 
   <div id="grup-kota">
-    <h2 class="grup-judul">Kota-kota utama</h2>
+    <h2 class="grup-judul">Ibu kota provinsi</h2>
   <section id="section-map">
-    <h2>Cuaca kota-kota utama saat ini</h2>
+    <h2>Cuaca ibu kota provinsi saat ini</h2>
     <div class="legenda-suhu legenda-titik" aria-label="Legenda warna kondisi cuaca">
       <span><i style="background:#e8a33d"></i>Cerah</span>
       <span><i style="background:#d9b45c"></i>Cerah Berawan</span>
@@ -139,13 +147,13 @@
       <span><i style="background:#6b4fa1"></i>Hujan Petir</span>
       <span><i class="lingkaran"></i>Wilayah dipilih</span>
     </div>
-    <div id="map-leaflet" role="img" aria-label="Peta cuaca kota-kota utama"></div>
+    <div id="map-leaflet" role="img" aria-label="Peta cuaca ibu kota provinsi"></div>
     <p class="caption" id="map-caption"></p>
   </section>
 
     <div class="two-col">
       <section id="section-compare">
-    <h2 id="compare-title">Suhu kota-kota utama dibandingkan</h2>
+    <h2 id="compare-title">Suhu ibu kota provinsi dibandingkan</h2>
     <div class="legenda-suhu" aria-label="Legenda warna suhu">
       <span><i style="background:#2e6da4"></i>di bawah 24°</span>
       <span><i style="background:#4a90b8"></i>24–27°</span>
@@ -156,7 +164,7 @@
     <div class="chart-box"><canvas id="bar-chart" role="img" aria-label="Grafik batang perbandingan suhu kota"></canvas></div>
   </section>
     <section id="section-doughnut">
-      <h2 id="doughnut-title">Kondisi cuaca kota-kota utama</h2>
+      <h2 id="doughnut-title">Kondisi cuaca ibu kota provinsi</h2>
       <p class="section-note" id="doughnut-note"></p>
       <div class="chart-box"><canvas id="doughnut-chart" role="img" aria-label="Grafik doughnut kondisi cuaca"></canvas></div>
     </section>

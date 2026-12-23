@@ -4,10 +4,10 @@
 Demo: https://cuacaindonesia.vercel.app
 
 ## Isi Dashboard
-- Peta kota-kota utama: titik berwarna mengikuti kondisi cuaca saat ini, klik titik untuk memilih kota
-- Grafik batang: perbandingan suhu 16 kota utama
+- Peta ibu kota provinsi: titik berwarna mengikuti kondisi cuaca saat ini, klik titik untuk memilih kota
+- Grafik batang: perbandingan suhu 38 ibu kota provinsi
 - Grafik garis: suhu dan kelembapan per 3 jam selama tiga hari ke depan
-- Grafik doughnut: proporsi kondisi cuaca kota-kota utama
+- Grafik doughnut: proporsi kondisi cuaca ibu kota provinsi
 - Grafik batang curah hujan: prakiraan 3 atau 7 hari, dan riwayat per rentang tanggal yang bisa dipilih sendiri
 - Fitur interaktif: mode Hari ini, Prakiraan, dan Riwayat, pencarian 514 kabupaten/kota, pilihan rentang tanggal, klik peta, tooltip di semua grafik
 - Animasi: animasi masuk Chart.js dan strip prakiraan per jam yang bisa digeser

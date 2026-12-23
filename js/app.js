@@ -89,11 +89,12 @@ async function ambilBMKG(adm4) {
 }
 async function ambilHujanPrakiraan(lat, lon, hari) {
   const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
-    "&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&forecast_days=" + hari + "&timezone=auto";
+    "&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&hourly=weather_code&forecast_days=" + hari + "&timezone=auto";
   const r = await fetch(url);
   if (!r.ok) throw new Error("Open-Meteo " + r.status);
   const d = await r.json();
   if (d.error) throw new Error(d.reason || "Open-Meteo error");
+  state.kodeCuaca = d.hourly ? d.hourly.weather_code : null;
   return d.daily;
 }
 async function ambilRiwayat(lat, lon, mulai, selesai) {
@@ -242,7 +243,7 @@ let petaLeaflet = null, lapisanPeta = null;
 function renderPeta() {
   const titik = state.kotaUtama.map(k => ({ kota: k, slot: slotSekarang(k.slots) }));
   if (!petaLeaflet) {
-    petaLeaflet = L.map("map-leaflet", { scrollWheelZoom: true }).setView([-2.5, 118], 5);
+    petaLeaflet = L.map("map-leaflet", { scrollWheelZoom: true }).fitBounds([[6.5, 94.5], [-11.5, 141.5]]);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18,
       attribution: "&copy; OpenStreetMap"
@@ -259,7 +260,7 @@ function renderPeta() {
     const penanda = L.circleMarker([t.kota.lat, t.kota.lon], {
       radius: 9, color: "#ffffff", weight: 1.5,
       fillColor: warnaKondisi(t.slot.desc), fillOpacity: 0.95
-    }).bindTooltip(t.kota.nama + ": " + t.slot.t + "°C, " + t.slot.desc + ", kelembapan " + t.slot.hu + "%");
+    }).bindPopup(t.kota.nama + ": " + t.slot.t + "°C, " + t.slot.desc + ", kelembapan " + t.slot.hu + "%");
     penanda.bindTooltip(t.kota.nama, { permanent: true, direction: "right", offset: [10, 0], className: "label-kota" });
     penanda.on("click", () => {
       const k = t.kota;
@@ -292,7 +293,7 @@ function renderBatang() {
     options: {
       responsive: true, maintainAspectRatio: false,
       scales: {
-        x: { ticks: { ...skalaDasar.ticks, maxRotation: 45, minRotation: 45 }, grid: { display: false } },
+        x: { ticks: { ...skalaDasar.ticks, autoSkip: false, maxRotation: 45, minRotation: 45 }, grid: { display: false } },
         y: { beginAtZero: true, suggestedMax: 36, title: { display: true, text: "Suhu (°C)" }, ticks: skalaDasar.ticks, grid: skalaDasar.grid }
       },
       plugins: {
@@ -331,7 +332,7 @@ function renderDoughnut() {
 function renderGarisPrakiraan() {
   const d = state.dataTerpilih;
   if (!d) return;
-  document.getElementById("line-title").textContent = "Suhu dan kelembapan di " + state.terpilih.n;
+  document.getElementById("line-title").textContent = "Suhu dan kelembapan";
   document.getElementById("line-note").textContent = "BMKG, per 3 jam.";
   buatChart("line-chart", {
     type: "line",
@@ -360,10 +361,62 @@ function renderGarisPrakiraan() {
   });
 }
 
+function kategoriKodeCuaca(kode) {
+  if (kode === 0) return "Cerah";
+  if (kode === 1 || kode === 2) return "Cerah Berawan";
+  if (kode === 3) return "Berawan";
+  if (kode === 45 || kode === 48) return "Kabut";
+  if ([51, 53, 55, 56, 57, 61, 80].includes(kode)) return "Hujan Ringan";
+  if ([63, 81].includes(kode)) return "Hujan Sedang";
+  if ([65, 66, 67, 82].includes(kode)) return "Hujan Lebat";
+  if ([95, 96, 99].includes(kode)) return "Hujan Petir";
+  return "Berawan";
+}
+function renderPieWilayah() {
+  const hari = state.forecastDays;
+  document.getElementById("pie-wilayah-title").textContent =
+    "Kondisi cuaca " + hari + " hari ke depan";
+  let daftar = [];
+  if (hari === 3 && state.dataTerpilih) {
+    daftar = state.dataTerpilih.slots.map(s => s.desc);
+    document.getElementById("pie-wilayah-note").textContent = "BMKG, per 3 jam.";
+  } else if (state.kodeCuaca) {
+    daftar = state.kodeCuaca.slice(0, hari * 24).map(kategoriKodeCuaca);
+    document.getElementById("pie-wilayah-note").textContent = "Open-Meteo, per jam.";
+  }
+  if (!daftar.length) {
+    document.getElementById("pie-wilayah-note").textContent = "Data kondisi cuaca belum bisa diambil.";
+    return;
+  }
+  const hitung = {};
+  daftar.forEach(d => { hitung[d] = (hitung[d] || 0) + 1; });
+  const labels = Object.keys(hitung).sort((a, b) => hitung[b] - hitung[a]);
+  buatChart("pie-wilayah-chart", {
+    type: "doughnut",
+    data: {
+      labels,
+      datasets: [{ data: labels.map(l => hitung[l]), backgroundColor: labels.map(l => warnaKondisi(l)), borderColor: "#ffffff", borderWidth: 2 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "bottom", labels: { font: { family: "'Open Sans', sans-serif", size: 12 },
+          generateLabels(chart) {
+            return chart.data.labels.map((l, i) => ({
+              text: l + " " + Math.round(hitung[l] / daftar.length * 100) + "%",
+              fillStyle: warnaKondisi(l), strokeStyle: "#ffffff", index: i
+            }));
+          } } },
+        tooltip: { callbacks: { label: ctx => ctx.label + ": " + Math.round(ctx.parsed / daftar.length * 100) + "%" } }
+      }
+    }
+  });
+}
+
 function renderHujanPrakiraan() {
   const h = state.hujanPrakiraan;
   const box = document.getElementById("section-rain");
-  document.getElementById("rain-title").textContent = "Curah hujan " + state.forecastDays + " hari ke depan di " + state.terpilih.n;
+  document.getElementById("rain-title").textContent = "Curah hujan " + state.forecastDays + " hari ke depan";
   if (!h) {
     document.querySelector("#section-rain .chart-box").hidden = true;
     document.getElementById("rain-note").textContent = "Data curah hujan Open-Meteo sedang tidak bisa diakses. Coba muat ulang beberapa saat lagi.";
@@ -372,7 +425,7 @@ function renderHujanPrakiraan() {
   }
   box.hidden = false;
   document.querySelector("#section-rain .chart-box").hidden = false;
-  document.getElementById("rain-title").textContent = "Curah hujan " + state.forecastDays + " hari ke depan di " + state.terpilih.n;
+  document.getElementById("rain-title").textContent = "Curah hujan " + state.forecastDays + " hari ke depan";
   const total = h.precipitation_sum.reduce((a, b) => a + (b || 0), 0);
   document.getElementById("rain-note").textContent =
     "Total " + fmt(total, 1) + " mm / " + state.forecastDays + " hari (Open-Meteo).";
@@ -455,7 +508,7 @@ function agregatRiwayat(daily) {
 }
 
 function renderSuhuRiwayat(daily, agg) {
-  document.getElementById("line-title").textContent = "Suhu riwayat di " + state.terpilih.n;
+  document.getElementById("line-title").textContent = "Suhu riwayat";
   document.getElementById("line-note").textContent = agg.perBulan
     ? "Per bulan, reanalisis ERA5 Open-Meteo."
     : "Per hari, reanalisis ERA5 Open-Meteo.";
@@ -486,15 +539,15 @@ function renderSuhuRiwayat(daily, agg) {
 function renderRiwayat() {
   const daily = state.riwayat;
   if (!daily) {
-    document.getElementById("rain-title").textContent = "Curah hujan riwayat di " + state.terpilih.n;
-    document.getElementById("line-title").textContent = "Suhu riwayat di " + state.terpilih.n;
+    document.getElementById("rain-title").textContent = "Curah hujan riwayat";
+    document.getElementById("line-title").textContent = "Suhu riwayat";
     document.getElementById("rain-note").textContent = "Data riwayat Open-Meteo sedang tidak bisa diakses. Coba lagi beberapa saat lagi.";
     document.getElementById("notes-body").innerHTML = "<p>Data riwayat belum bisa diambil.</p>";
     return;
   }
   const agg = agregatRiwayat(daily);
   renderSuhuRiwayat(daily, agg);
-  document.getElementById("rain-title").textContent = "Curah hujan riwayat di " + state.terpilih.n;
+  document.getElementById("rain-title").textContent = "Curah hujan riwayat";
   const total = daily.precipitation_sum.reduce((a, b) => a + (b || 0), 0);
   const hariHujan = daily.precipitation_sum.filter(v => v >= 1).length;
   document.getElementById("rain-note").textContent =
@@ -630,6 +683,7 @@ async function renderSemua() {
   if (state.mode !== "riwayat") {
     renderPeta();
     renderGarisPrakiraan();
+    renderPieWilayah();
     renderHujanPrakiraan();
     renderTabelHarian();
   }
@@ -677,25 +731,57 @@ function cariWilayah() {
   pilihWilayah(w);
 }
 
-function lokasiSaya() {
-  if (!navigator.geolocation) return;
-  document.getElementById("hero-cond").textContent = "Mencari lokasimu…";
-  navigator.geolocation.getCurrentPosition(pos => {
+async function lokasiSaya() {
+  const status = document.getElementById("status-line");
+  if (!navigator.geolocation) {
+    if (status) status.textContent = "Browser ini tidak mendukung lokasi.";
+    return;
+  }
+  const tombol = document.getElementById("locate-btn");
+  if (tombol) { tombol.disabled = true; tombol.textContent = "Mencari…"; }
+  const selesai = () => { if (tombol) { tombol.disabled = false; tombol.textContent = "Lokasi saya"; } };
+  let beres = false;
+  const pengaman = setTimeout(() => {
+    if (beres) return;
+    beres = true;
+    selesai();
+    if (status) status.textContent = "Lokasi tidak ketemu. Cari wilayahnya di kotak pencarian.";
+  }, 8000);
+  navigator.geolocation.getCurrentPosition(async pos => {
+    if (beres) return;
+    beres = true;
+    clearTimeout(pengaman);
     const { latitude, longitude } = pos.coords;
-    let terdekat = null;
-    let jarakMin = Infinity;
-    state.kotaUtama.forEach(k => {
-      const jarak = Math.hypot(k.lat - latitude, k.lon - longitude);
-      if (jarak < jarakMin) { jarakMin = jarak; terdekat = k; }
-    });
-    if (terdekat) {
-      const w = state.wilayah.find(x => x.a === terdekat.adm4) ||
-        { n: terdekat.kotkab, p: terdekat.provinsi, a: terdekat.adm4, d: terdekat.desa, k: terdekat.kecamatan };
-      pilihWilayah(w);
+    try {
+      const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + latitude + "&lon=" + longitude + "&zoom=8&accept-language=id");
+      const d = await r.json();
+      const a = d.address || {};
+      const nama = (a.city || a.county || a.town || a.municipality || "").toLowerCase();
+      const bersih = nama.replace(/^(kabupaten|kota)\s+/, "");
+      const w = state.wilayah.find(x => x.n.toLowerCase().replace(/^(kabupaten|kota)\s+/, "") === bersih) ||
+        state.wilayah.find(x => bersih && x.n.toLowerCase().includes(bersih));
+      if (w) { pilihWilayah(w); selesai(); return; }
+      throw new Error("tidak ketemu");
+    } catch (e) {
+      let terdekat = null, jarakMin = Infinity;
+      state.kotaUtama.forEach(k => {
+        const jarak = Math.hypot(k.lat - latitude, k.lon - longitude);
+        if (jarak < jarakMin) { jarakMin = jarak; terdekat = k; }
+      });
+      if (terdekat) {
+        const w = state.wilayah.find(x => x.a === terdekat.adm4) ||
+          { n: terdekat.kotkab, p: terdekat.provinsi, a: terdekat.adm4, d: terdekat.desa, k: terdekat.kecamatan };
+        pilihWilayah(w);
+      }
     }
+    selesai();
   }, () => {
-    document.getElementById("hero-cond").textContent = "Lokasi tidak diizinkan, cari wilayahnya manual saja.";
-  });
+    if (beres) return;
+    beres = true;
+    clearTimeout(pengaman);
+    selesai();
+    if (status) status.textContent = "Lokasi tidak diizinkan. Cari wilayahnya di kotak pencarian.";
+  }, { timeout: 8000, maximumAge: 300000, enableHighAccuracy: false });
 }
 
 function simpanKeURL() {
@@ -723,8 +809,11 @@ function pasangPencarian() {
   function tampilkan() {
     const q = input.value.trim().toLowerCase().replace(/^(kabupaten|kota)\s+/, "");
     if (q.length < 2) { hasil.hidden = true; return; }
+    const alias = { "purwokerto": "Kabupaten Banyumas", "cibinong": "Kabupaten Bogor", "cikarang": "Kabupaten Bekasi", "soreang": "Kabupaten Bandung", "ungaran": "Kabupaten Semarang", "slawi": "Kabupaten Tegal", "kajen": "Kabupaten Pekalongan", "wonosari": "Kabupaten Gunungkidul", "wates": "Kabupaten Kulon Progo", "bantul": "Kabupaten Bantul", "sleman": "Kabupaten Sleman", "sidoarjo": "Kabupaten Sidoarjo", "gresik": "Kabupaten Gresik", "tuban": "Kabupaten Tuban", "banyuwangi": "Kabupaten Banyuwangi", "jember": "Kabupaten Jember", "kediri": "Kota Kediri", "blitar": "Kota Blitar", "madiun": "Kota Madiun", "mojokerto": "Kota Mojokerto", "pasuruan": "Kota Pasuruan", "probolinggo": "Kota Probolinggo", "cirebon": "Kota Cirebon", "sukabumi": "Kota Sukabumi", "tasikmalaya": "Kota Tasikmalaya", "magelang": "Kota Magelang", "pekalongan": "Kota Pekalongan", "tegal": "Kota Tegal", "salatiga": "Kota Salatiga", "surakarta": "Kota Surakarta", "solo": "Kota Surakarta", "depok": "Kota Depok", "bekasi": "Kota Bekasi", "bogor": "Kota Bogor", "tangerang": "Kota Tangerang", "batam": "Kota Batam", "dumai": "Kota Dumai", "lubuklinggau": "Kota Lubuk Linggau", "binjai": "Kota Binjai", "pematangsiantar": "Kota Pematang Siantar", "balikpapan": "Kota Balikpapan", "tarakan": "Kota Tarakan", "bitung": "Kota Bitung", "tomohon": "Kota Tomohon", "parepare": "Kota Pare Pare", "baubau": "Kota Bau Bau", "ternate": "Kota Ternate", "tidore": "Kota Tidore Kepulauan", "bima": "Kota Bima", "singkawang": "Kota Singkawang" };
     const cocok = state.wilayah
-      .filter(w => w.n.toLowerCase().includes(q) || w.p.toLowerCase().includes(q))
+      .filter(w => w.n.toLowerCase().includes(q) || w.p.toLowerCase().includes(q) ||
+        w.k.toLowerCase().includes(q) || w.d.toLowerCase().includes(q) ||
+        (alias[q] && w.n === alias[q]))
       .slice(0, 12);
     aktif = -1;
     hasil.innerHTML = cocok.map((w, i) =>
@@ -775,6 +864,7 @@ function pasangKontrol() {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#forecast-days button").forEach(b => b.classList.toggle("active", b === btn));
       state.forecastDays = Number(btn.dataset.days);
+      renderPieWilayah();
       renderHujanPrakiraan();
     });
   });
@@ -857,7 +947,7 @@ async function mulai() {
   });
   pasangPencarian();
   document.getElementById("search-input").value = state.terpilih.n;
-  state.dataTerpilih = cadangan.kota.find(k => k.adm4 === state.terpilih.a);
+  state.dataTerpilih = cadangan.kota.find(k => k.adm4 === state.terpilih.a) || cadangan.terpilih;
   renderSemua();
   try {
     const live = await Promise.all(cadangan.kota.map(k => ambilBMKG(k.adm4).then(d => ({ ...d, nama: k.nama }))));
