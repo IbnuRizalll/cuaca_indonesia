@@ -776,3 +776,13 @@ section, .two-col > section { min-width: 0; max-width: 100%; }
 .status-line { margin: 6px 2px 0; color: #b45309; font-size: 13.5px; }
 .status-line:empty { display: none; }
 #locate-btn:disabled { opacity: .65; }
+.compare-row { display: flex; align-items: center; gap: 8px; }
+#compare-select { width: 150px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 999px; font: inherit; font-size: 13.5px; background: #ffffff; color: #1e293b; }
+@media (max-width: 640px) {
+  .compare-row { width: 100%; }
+  #compare-select { flex: 1; width: auto; min-width: 0; }
+}
+.compare-box { position: relative; }
+.compare-results { max-height: 240px; overflow-y: auto; }
+@media (max-width: 640px) { .compare-box { flex: 1; min-width: 0; } #compare-select { width: 100%; } }
+.compare-results { max-height: 280px; }

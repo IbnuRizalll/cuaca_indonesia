@@ -88,7 +88,10 @@
         <h2 id="line-title">Suhu dan kelembapan tiga hari ke depan</h2>
       <div class="compare-row">
         <label for="compare-select">Bandingkan dengan</label>
-        <select id="compare-select"><option value="">Tidak dibandingkan</option></select>
+        <div class="compare-box">
+          <input type="text" id="compare-select" placeholder="Ketik nama kota" autocomplete="off">
+          <ul class="search-results compare-results" id="compare-list" hidden></ul>
+        </div>
       </div>
       </div>
       <p class="section-note" id="line-note"></p>

@@ -912,17 +912,40 @@ function pasangKontrol() {
   document.getElementById("search-btn").addEventListener("click", cariWilayah);
   document.getElementById("locate-btn").addEventListener("click", lokasiSaya);
   document.getElementById("compare-select").addEventListener("change", async e => {
-    const adm4 = e.target.value;
+    const kotaPilih = state.wilayah.find(k => k.n.toLowerCase() === e.target.value.trim().toLowerCase());
+    const adm4 = kotaPilih ? kotaPilih.a : "";
     if (!adm4) { state.banding = null; renderGarisPrakiraan(); return; }
-    const kota = state.kotaUtama.find(k => k.adm4 === adm4);
+    const kota = state.kotaUtama.find(k => k.adm4 === adm4) || kotaPilih;
     try {
       const d = await ambilBMKG(adm4);
-      state.banding = { ...d, nama: kota ? kota.nama : d.kotkab };
+      state.banding = { ...d, nama: kota ? (kota.nama || kota.n) : d.kotkab };
     } catch (err) {
       state.banding = kota || null;
     }
     renderGarisPrakiraan();
   });
+}
+
+function pasangBandingkan(kota) {
+  const input = document.getElementById("compare-select");
+  const daftar = document.getElementById("compare-list");
+  function tampilkan() {
+    const q = input.value.trim().toLowerCase();
+    const cocok = kota.filter(k => k.n.toLowerCase().includes(q) || k.p.toLowerCase().includes(q));
+    daftar.innerHTML = cocok.map(k => '<li data-nama="' + k.n + '">' + k.n + " <small>" + k.p + "</small></li>").join("") ||
+      "<li>Tidak ditemukan</li>";
+    daftar.hidden = false;
+    daftar.querySelectorAll("li[data-nama]").forEach(li => {
+      li.addEventListener("mousedown", () => {
+        input.value = li.dataset.nama;
+        daftar.hidden = true;
+        input.dispatchEvent(new Event("change"));
+      });
+    });
+  }
+  input.addEventListener("input", tampilkan);
+  input.addEventListener("focus", tampilkan);
+  input.addEventListener("blur", () => setTimeout(() => { daftar.hidden = true; }, 150));
 }
 
 async function mulai() {
@@ -943,13 +966,7 @@ async function mulai() {
     document.querySelectorAll("#mode-buttons button").forEach(b =>
       b.classList.toggle("active", b.dataset.mode === state.mode));
   }
-  const select = document.getElementById("compare-select");
-  cadangan.kota.forEach(k => {
-    const opt = document.createElement("option");
-    opt.value = k.adm4;
-    opt.textContent = k.nama;
-    select.appendChild(opt);
-  });
+  pasangBandingkan(state.wilayah);
   pasangPencarian();
   document.getElementById("search-input").value = state.terpilih.n;
   state.dataTerpilih = cadangan.kota.find(k => k.adm4 === state.terpilih.a) || cadangan.terpilih;
