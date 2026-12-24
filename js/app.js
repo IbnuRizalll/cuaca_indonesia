@@ -875,6 +875,11 @@ function pasangKontrol() {
   document.getElementById("date-start").value = tanggalISO(awal);
   document.getElementById("date-end").value = tanggalISO(akhir);
   ["date-start", "date-end"].forEach(id => {
+    const el = document.getElementById(id);
+    el.min = "1940-01-01";
+    el.max = tanggalISO(akhir);
+  });
+  ["date-start", "date-end"].forEach(id => {
     document.getElementById(id).addEventListener("change", async () => {
       await muatRiwayat();
       renderRiwayat();
