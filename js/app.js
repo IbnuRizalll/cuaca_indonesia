@@ -145,14 +145,31 @@ async function muatPeringatan() {
     const cocok = items.filter(it =>
       it.judul.toLowerCase().includes(provinsi) || it.deskripsi.toLowerCase().includes(provinsi));
     if (!cocok.length) { box.hidden = true; box.innerHTML = ""; return; }
-    box.hidden = false;
-    box.innerHTML = cocok.map(it =>
-      "<strong>Peringatan dini BMKG.</strong> " + it.judul + " " + it.deskripsi +
-      (it.tautan ? ' <a href="' + it.tautan + '" target="_blank" rel="noopener">Detail peringatan</a>' : "")
-    ).join("<br>");
+    const isi = cocok.map(it => ringkasPeringatan(it)).filter(Boolean).join("");
+    box.hidden = !isi;
+    box.innerHTML = isi;
   } catch (e) {
     box.hidden = true;
   }
+}
+
+function ringkasPeringatan(it) {
+  const teks = it.deskripsi.replace(/\s+/g, " ").trim();
+  const pisah = teks.split(/khususnya di\s*/i);
+  let daftar = "";
+  if (pisah[1]) {
+    const titik = pisah[1].indexOf(". ");
+    daftar = (titik > 0 ? pisah[1].slice(0, titik) : pisah[1]).trim();
+  }
+  const wilayah = daftar ? daftar.split(",").map(s => s.trim().toUpperCase()).filter(Boolean) : [];
+  const namaCek = [state.terpilih.k, state.terpilih.d, state.terpilih.n.replace(/^(Kabupaten|Kota)\s+/i, "")]
+    .filter(Boolean).map(s => s.toUpperCase());
+  const kena = wilayah.some(w => namaCek.includes(w));
+  if (!kena) return "";
+  const jenis = it.judul.replace(/\s+di\s+.*$/i, "").trim().toLowerCase();
+  let html = "<strong>Peringatan " + jenis + " di " + state.terpilih.n + ".</strong>";
+  if (it.tautan) html += ' <a href="' + it.tautan + '" target="_blank" rel="noopener">Detail peringatan</a>';
+  return "<p>" + html + "</p>";
 }
 
 const IKON = {
