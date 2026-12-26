@@ -1028,4 +1028,24 @@ document.querySelectorAll(".chart-box canvas").forEach(c => {
   bungkus.appendChild(c);
 });
 
+function bisaDitarik(el) {
+  let aktif = false, x0 = 0, y0 = 0, kiri0 = 0, atas0 = 0;
+  el.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch") return;
+    aktif = true; x0 = e.clientX; y0 = e.clientY;
+    kiri0 = el.scrollLeft; atas0 = el.scrollTop;
+    el.classList.add("sedang-ditarik");
+  });
+  window.addEventListener("pointermove", e => {
+    if (!aktif) return;
+    el.scrollLeft = kiri0 - (e.clientX - x0);
+    el.scrollTop = atas0 - (e.clientY - y0);
+  });
+  window.addEventListener("pointerup", () => {
+    aktif = false;
+    el.classList.remove("sedang-ditarik");
+  });
+}
+document.querySelectorAll(".table-wrap, .chart-scroll, .chart-box, .hour-strip").forEach(bisaDitarik);
+
 mulai();

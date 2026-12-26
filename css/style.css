@@ -789,3 +789,7 @@ section, .two-col > section { min-width: 0; max-width: 100%; }
 #baris-garis-pie.satu-kolom { grid-template-columns: 1fr; }
 #section-riwayat-extra .chart-box, #section-riwayat-extra .table-wrap { height: clamp(320px, 36vh, 420px); }
 #section-riwayat-extra .table-wrap { padding: 0 14px; background: #ffffff; border-radius: 16px; box-shadow: 0 6px 24px rgba(2,132,199,.08); }
+.table-wrap, .chart-scroll { cursor: grab; }
+.table-wrap.sedang-ditarik, .chart-scroll.sedang-ditarik { cursor: grabbing; user-select: none; }
+.chart-box, .hour-strip { cursor: grab; }
+.chart-box.sedang-ditarik, .hour-strip.sedang-ditarik { cursor: grabbing; user-select: none; }
