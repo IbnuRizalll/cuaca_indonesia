@@ -443,17 +443,19 @@ function renderHujanPrakiraan() {
   box.hidden = false;
   document.querySelector("#section-rain .chart-box").hidden = false;
   document.getElementById("rain-title").textContent = "Curah hujan " + state.forecastDays + " hari ke depan";
-  const total = h.precipitation_sum.reduce((a, b) => a + (b || 0), 0);
+  const waktu = h.time.slice(0, state.forecastDays);
+  const hujan = h.precipitation_sum.slice(0, state.forecastDays);
+  const total = hujan.reduce((a, b) => a + (b || 0), 0);
   document.getElementById("rain-note").textContent =
     "Total " + fmt(total, 1) + " mm / " + state.forecastDays + " hari (Open-Meteo).";
   buatChart("rain-chart", {
     type: "bar",
     data: {
-      labels: h.time.map(t => labelHari(t + " 00:00:00")),
+      labels: waktu.map(t => labelHari(t + " 00:00:00")),
       datasets: [{
         label: "Curah hujan (mm)",
-        data: h.precipitation_sum,
-        backgroundColor: h.precipitation_sum.map(warnaHujan)
+        data: hujan,
+        backgroundColor: hujan.map(warnaHujan)
       }]
     },
     options: {
@@ -670,6 +672,8 @@ function aturTampilanMode() {
   document.getElementById("section-daily").hidden = state.mode === "riwayat";
   document.getElementById("hero").hidden = state.mode === "riwayat";
   document.querySelector(".compare-row").hidden = state.mode === "riwayat";
+  document.getElementById("section-pie-wilayah").hidden = state.mode === "riwayat";
+  document.getElementById("baris-garis-pie").classList.toggle("satu-kolom", state.mode === "riwayat");
   document.getElementById("section-riwayat-extra").hidden = state.mode !== "riwayat";
   document.getElementById("grup-kota").hidden = state.mode === "riwayat";
   document.getElementById("grup-wilayah").textContent = state.terpilih.n;
